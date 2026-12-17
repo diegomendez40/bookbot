@@ -34,11 +34,15 @@ class CommandTests(unittest.TestCase):
 
 class AnalysisTests(unittest.TestCase):
     def test_counts(self):
-        words, letters = analyze("Aba   b\t2!")
+        words, letters = analyze(["Aba   b\t2!"])
         self.assertEqual(words, 3)
         self.assertEqual(letters["a"], letters["b"])
         self.assertEqual(letters["b"], 2)
 
     def test_empty(self):
-        words, letters = analyze("")
+        words, letters = analyze([])
         self.assertEqual((words, sum(letters.values())), (0, 0))
+
+    def test_single_pass(self):
+        lines = Path("sample.txt").read_text().splitlines()
+        self.assertEqual(analyze(iter(lines)), analyze([" ".join(lines)]))

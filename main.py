@@ -1,12 +1,15 @@
 import argparse
 
 
-def analyze(text):
+def analyze(lines):
+    words = 0
     counts = dict.fromkeys("abcdefghijklmnopqrstuvwxyz", 0)
-    for letter in text.lower():
-        if letter in counts:
-            counts[letter] += 1
-    return len(text.split()), counts
+    for line in lines:
+        words += len(line.split())
+        for letter in line.lower():
+            if letter in counts:
+                counts[letter] += 1
+    return words, counts
 
 
 def main():
@@ -15,11 +18,10 @@ def main():
     args = parser.parse_args()
     try:
         with open(args.path, encoding="utf-8") as book:
-            text = book.read()
+            words, counts = analyze(book)
     except (OSError, UnicodeError) as error:
         parser.error(f"{args.path}: {error}")
 
-    words, counts = analyze(text)
     print(f"--- Begin report of {args.path} ---")
     print(f"{words} words found in the document")
     print()
