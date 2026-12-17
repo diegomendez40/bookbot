@@ -1,29 +1,22 @@
-def sort_on(dict):
-    return dict["value"]
+import argparse
+
 
 def main():
-    with open("books/frankenstein.txt") as f:
-        file_contents = f.read()
-    words = file_contents.split()
-    word_count = len(words)
-    letter_count = {}
-    alphabet = "abcdefghijklmnopqrstuvwxyz"
-    lc_text = file_contents.lower()         # Lower-case for counting letters
-    for ch in alphabet:
-        letter_count[ch] = 0
-    for ch in lc_text:
-        if ch in alphabet:
-            letter_count[ch] += 1
-    char_list = [{"id": key, "value": value} for key, value in letter_count.items()]
-    char_list.sort(reverse=True, key=sort_on)
-    # print(char_list)
+    parser = argparse.ArgumentParser(description="Count words and letters in a book.")
+    parser.add_argument("path", help="UTF-8 text file")
+    args = parser.parse_args()
+    with open(args.path, encoding="utf-8") as book:
+        text = book.read()
 
-    print("--- Begin report of books/frankenstein.txt ---")
-    print(f"{word_count} words found in the document")
+    counts = dict.fromkeys("abcdefghijklmnopqrstuvwxyz", 0)
+    for letter in text.lower():
+        if letter in counts:
+            counts[letter] += 1
+
+    print(f"--- Begin report of {args.path} ---")
+    print(f"{len(text.split())} words found in the document")
     print()
-    for ch in char_list:
-        letter = ch["id"]
-        count = ch["value"]
+    for letter, count in sorted(counts.items(), key=lambda pair: -pair[1]):
         print(f"The '{letter}' character was found {count} times")
     print("--- End report ---")
 
