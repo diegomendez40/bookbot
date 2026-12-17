@@ -1,5 +1,7 @@
 import argparse
+import sys
 import unicodedata
+from contextlib import nullcontext
 from collections import Counter
 
 
@@ -15,10 +17,11 @@ def analyze(lines):
 
 def main():
     parser = argparse.ArgumentParser(description="Count words and letters in a book.")
-    parser.add_argument("path", help="UTF-8 text file")
+    parser.add_argument("path", help="UTF-8 text file or - for stdin")
     args = parser.parse_args()
     try:
-        with open(args.path, encoding="utf-8") as book:
+        source = nullcontext(sys.stdin) if args.path == "-" else open(args.path, encoding="utf-8")
+        with source as book:
             words, counts = analyze(book)
     except (OSError, UnicodeError) as error:
         parser.error(f"{args.path}: {error}")

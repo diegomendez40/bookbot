@@ -51,3 +51,9 @@ class AnalysisTests(unittest.TestCase):
         _, letters = analyze(["Á A\u0301 ñ Ñ n 2026!"])
         self.assertEqual((letters["á"], letters["ñ"], letters["n"]), (2, 2, 1))
         self.assertEqual(sum(letters.values()), 5)
+
+class PipelineTests(unittest.TestCase):
+    def test_stdin(self):
+        actual = cli("-", text=Path("sample.txt").read_text())
+        self.assertEqual(actual.returncode, 0, actual.stderr)
+        self.assertEqual(actual.stdout, cli("sample.txt").stdout.replace("sample.txt", "-"))
