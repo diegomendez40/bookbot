@@ -46,3 +46,8 @@ class AnalysisTests(unittest.TestCase):
     def test_single_pass(self):
         lines = Path("sample.txt").read_text().splitlines()
         self.assertEqual(analyze(iter(lines)), analyze([" ".join(lines)]))
+
+    def test_normalized_unicode_letters(self):
+        _, letters = analyze(["Á A\u0301 ñ Ñ n 2026!"])
+        self.assertEqual((letters["á"], letters["ñ"], letters["n"]), (2, 2, 1))
+        self.assertEqual(sum(letters.values()), 5)

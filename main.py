@@ -1,14 +1,15 @@
 import argparse
+import unicodedata
+from collections import Counter
 
 
 def analyze(lines):
     words = 0
-    counts = dict.fromkeys("abcdefghijklmnopqrstuvwxyz", 0)
+    counts = Counter(dict.fromkeys("abcdefghijklmnopqrstuvwxyz", 0))
     for line in lines:
         words += len(line.split())
-        for letter in line.lower():
-            if letter in counts:
-                counts[letter] += 1
+        normalized = unicodedata.normalize("NFC", line.lower())
+        counts.update(letter for letter in normalized if letter.isalpha())
     return words, counts
 
 
