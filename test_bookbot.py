@@ -2,6 +2,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+
+from main import analyze
 import unittest
 
 
@@ -29,3 +31,14 @@ class CommandTests(unittest.TestCase):
                     self.assertIn(path, result.stderr)
                     self.assertNotIn("Traceback", result.stderr)
                     self.assertEqual(result.stdout, "")
+
+class AnalysisTests(unittest.TestCase):
+    def test_counts(self):
+        words, letters = analyze("Aba   b\t2!")
+        self.assertEqual(words, 3)
+        self.assertEqual(letters["a"], letters["b"])
+        self.assertEqual(letters["b"], 2)
+
+    def test_empty(self):
+        words, letters = analyze("")
+        self.assertEqual((words, sum(letters.values())), (0, 0))
