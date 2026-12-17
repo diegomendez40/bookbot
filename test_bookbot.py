@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import tempfile
@@ -57,3 +58,8 @@ class PipelineTests(unittest.TestCase):
         actual = cli("-", text=Path("sample.txt").read_text())
         self.assertEqual(actual.returncode, 0, actual.stderr)
         self.assertEqual(actual.stdout, cli("sample.txt").stdout.replace("sample.txt", "-"))
+
+    def test_json(self):
+        report = json.loads(cli("-", "--json", text="¡Ñandú! ñ").stdout)
+        self.assertEqual(report["words"], 2)
+        self.assertEqual(report["letters"]["ñ"], 2)

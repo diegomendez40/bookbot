@@ -1,4 +1,5 @@
 import argparse
+import json
 import sys
 import unicodedata
 from contextlib import nullcontext
@@ -18,6 +19,7 @@ def analyze(lines):
 def main():
     parser = argparse.ArgumentParser(description="Count words and letters in a book.")
     parser.add_argument("path", help="UTF-8 text file or - for stdin")
+    parser.add_argument("--json", action="store_true", help="write a JSON report")
     args = parser.parse_args()
     try:
         source = nullcontext(sys.stdin) if args.path == "-" else open(args.path, encoding="utf-8")
@@ -25,6 +27,10 @@ def main():
             words, counts = analyze(book)
     except (OSError, UnicodeError) as error:
         parser.error(f"{args.path}: {error}")
+
+    if args.json:
+        print(json.dumps({"words": words, "letters": counts}, ensure_ascii=False))
+        return
 
     print(f"--- Begin report of {args.path} ---")
     print(f"{words} words found in the document")
