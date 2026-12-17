@@ -5,8 +5,11 @@ def main():
     parser = argparse.ArgumentParser(description="Count words and letters in a book.")
     parser.add_argument("path", help="UTF-8 text file")
     args = parser.parse_args()
-    with open(args.path, encoding="utf-8") as book:
-        text = book.read()
+    try:
+        with open(args.path, encoding="utf-8") as book:
+            text = book.read()
+    except (OSError, UnicodeError) as error:
+        parser.error(f"{args.path}: {error}")
 
     counts = dict.fromkeys("abcdefghijklmnopqrstuvwxyz", 0)
     for letter in text.lower():
