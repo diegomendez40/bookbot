@@ -63,3 +63,10 @@ class PipelineTests(unittest.TestCase):
         report = json.loads(cli("-", "--json", text="¡Ñandú! ñ").stdout)
         self.assertEqual(report["words"], 2)
         self.assertEqual(report["letters"]["ñ"], 2)
+
+    def test_top(self):
+        report = json.loads(cli("-", "--json", "--top", "2", text="çbbáá").stdout)
+        self.assertEqual(list(report["letters"].items()), [("b", 2), ("á", 2)])
+        self.assertEqual(cli("sample.txt", "--top", "1").stdout.count("character"), 1)
+        for value in ("0", "-1", "x"):
+            self.assertNotEqual(cli("sample.txt", "--top", value).returncode, 0)
